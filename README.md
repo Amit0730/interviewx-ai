@@ -7,6 +7,7 @@ Practise technical interviews in the browser. Pick a role and a topic, answer qu
 ## Features
 
 - 6 roles, 11 topics and 3 levels, with 3, 5 or 10 questions per interview
+- The next question gets harder after a strong answer and easier after a weak one, if the topic has one left
 - Topics: DSA, JavaScript, React, Python, Java, SQL, operating systems, DBMS, computer networks, system design and AI/ML
 - A timer that you can pause, and hints for the questions
 - Scores for technical accuracy, problem solving and communication, with a sample answer
@@ -18,7 +19,7 @@ Practise technical interviews in the browser. Pick a role and a topic, answer qu
 | Mode | When | How |
 | --- | --- | --- |
 | Local | No key | Looks for expected keywords, words that show reasoning, length and structure |
-| Gemini | `GEMINI_API_KEY` is set, or you enter a key in the setup window | `gemini-2.5-flash` compares the answer with a sample answer |
+| Gemini | `GEMINI_API_KEY` is set, or you enter a key in the setup window | `gemini-3.5-flash-lite` compares the answer with a sample answer |
 | OpenAI | Only `OPENAI_API_KEY` is set | `gpt-4o-mini` does the same |
 
 If an AI request fails, the app uses the local mode. Local scores are a rough guide, because a good answer in other words can score low.
@@ -43,13 +44,13 @@ GEMINI_API_KEY=your_key
 OPENAI_API_KEY=your_key
 ```
 
+Optional: `GEMINI_MODEL` picks another Gemini model.
+
 With a key, your answers are sent to Google or OpenAI. A key that you enter in the setup window is sent to the app's server with each answer.
 
-## Known issues
+## Limits
 
-- There are 33 questions, three per topic. Longer interviews are filled with questions from other topics.
-- The level does not change during an interview yet. The server suggests the next level, but the page does not use it.
-- Google has [deprecated](https://ai.google.dev/gemini-api/docs/deprecations) `gemini-2.5-flash` and passes requests on to a newer model. You can set a current model in `lib/evaluator.ts`.
+- There are 33 questions, three per topic. An interview starts with your topic and level. Longer interviews continue with other topics.
 
 ## Add a question
 

@@ -25,6 +25,7 @@ import {
   InterviewSession,
 } from '@/lib/types';
 import { playClickSound, playSubmitSound } from '@/lib/sound';
+import { adaptNextQuestion } from '@/lib/questions';
 
 interface InterviewSimulatorProps {
   session: InterviewSession;
@@ -130,6 +131,12 @@ export function InterviewSimulator({
             answers: updatedAnswers,
             evaluations: updatedEvaluations,
             durationSeconds: elapsedSeconds,
+            questions: adaptNextQuestion(
+              prev.questions,
+              currentIndex + 1,
+              prev.category,
+              data.recommendedNextDifficulty ?? currentQuestion.difficulty
+            ),
           };
         });
       }
@@ -220,7 +227,7 @@ export function InterviewSimulator({
             <span className="text-cyan-400">{session.category}</span>
           </div>
           <span className="text-xs px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-400 hidden sm:inline">
-            {session.difficulty}
+            {currentQuestion.difficulty}
           </span>
         </div>
 
