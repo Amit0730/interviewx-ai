@@ -1,5 +1,7 @@
 import { Question, QuestionEvaluation, InterviewDifficulty } from './types';
 
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+
 export interface EvaluationResult {
   evaluation: QuestionEvaluation;
   recommendedNextDifficulty: InterviewDifficulty;
@@ -247,15 +249,14 @@ Evaluate the candidate objectively. Return ONLY a single valid JSON object with 
 }`;
 
   const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
-          responseMimeType: 'application/json',
-          temperature: 0.2
+          responseMimeType: 'application/json'
         }
       })
     }

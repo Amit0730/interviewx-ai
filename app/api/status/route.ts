@@ -13,7 +13,7 @@ export async function GET() {
     status = {
       configured: true,
       provider: 'gemini',
-      modelName: 'Gemini 2.5 Flash',
+      modelName: process.env.GEMINI_MODEL || 'Gemini 3.5 Flash-Lite',
       label: 'Cloud AI Active (Gemini)',
     };
   } else if (openAiConfigured) {

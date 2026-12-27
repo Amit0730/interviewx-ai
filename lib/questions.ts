@@ -556,31 +556,35 @@ export function getFilteredQuestions(
   category: InterviewCategory,
   count: number = 3
 ): Question[] {
-  // First attempt: exact match on category + difficulty
-  const matched = QUESTION_BANK.filter(
-    (q) => q.category === category && q.difficulty === difficulty
-  );
-
-  // If not enough, loosen difficulty constraint within same category
-  if (matched.length < count) {
-    const sameCategory = QUESTION_BANK.filter((q) => q.category === category);
-    for (const q of sameCategory) {
-      if (!matched.some((m) => m.id === q.id)) {
-        matched.push(q);
-      }
-    }
-  }
-
-  // If still not enough, fallback to same role or general questions
-  if (matched.length < count) {
-    for (const q of QUESTION_BANK) {
-      if (!matched.some((m) => m.id === q.id)) {
-        matched.push(q);
-      }
-    }
-  }
-
-  // Shuffle and slice
-  const shuffled = [...matched].sort(() => 0.5 - Math.random());
+  // The chosen level comes first, then the rest of the topic, then other topics.
+  const rank = (q: Question) =>
+    q.category !== category ? 2 : q.difficulty === difficulty ? 0 : 1;
+  const shuffled = [...QUESTION_BANK].sort(() => 0.5 - Math.random());
+  shuffled.sort((a, b) => rank(a) - rank(b));
   return shuffled.slice(0, count);
+}
+
+/**
+ * Puts a question of the recommended level at `nextIndex`, if the topic still has one.
+ * Questions that were already asked stay where they are, and no question appears twice.
+ */
+export function adaptNextQuestion(
+  questions: Question[],
+  nextIndex: number,
+  category: InterviewCategory,
+  level: InterviewDifficulty
+): Question[] {
+  const planned = questions[nextIndex];
+  if (!planned || (planned.category === category && planned.difficulty === level)) return questions;
+
+  const fits = (q: Question) => q.category === category && q.difficulty === level;
+  const result = [...questions];
+  const later = questions.findIndex((q, i) => i > nextIndex && fits(q));
+  if (later >= 0) {
+    [result[nextIndex], result[later]] = [result[later], result[nextIndex]];
+    return result;
+  }
+  const unused = QUESTION_BANK.find((q) => fits(q) && !questions.some((other) => other.id === q.id));
+  if (unused) result[nextIndex] = unused;
+  return result;
 }
